@@ -1,0 +1,292 @@
+
+class TravelAddress:
+    def __init__(self, city, street, building_number):
+        if not city or not city.strip():
+            raise ValueError("City cannot be empty.")
+        if not street or not street.strip():
+            raise ValueError("Street cannot be empty.")
+        if building_number <= 0:
+            raise ValueError("Building number must be greater than zero.")
+        self.city = city
+        self.street = street
+        self.building_number = building_number
+    # Copy constructor: creates an independent address object.
+    @classmethod
+    def CopyAddress(cls, other):
+        if other is None:
+            raise ValueError("Address to copy cannot be None.")
+        return cls(other.city, other.street, other.building_number)
+    def GetFullAddress(self):
+        return f"{self.building_number}, {self.street}, {self.city}"
+class TravelBooking:
+    def __init__(self, booking_code, description, passenger_count,
+                 booking_fee, destination):
+        if not booking_code or not booking_code.strip():
+            raise ValueError("Booking code cannot be empty.")
+        if destination is None:
+            raise ValueError("Destination cannot be empty.")
+        self._booking_code = booking_code
+        self._description = ""
+        self._passenger_count = 0
+        self._booking_fee = 0
+        self._destination = destination
+        self.set_Description(description)
+        self.set_PassengerCount(passenger_count)
+        self._set_BookingFee(booking_fee)
+    def get_BookingCode(self):
+        return self._booking_code
+    def get_Description(self):
+        return self._description
+    def set_Description(self, value):
+        if value and value.strip():
+            self._description = value.strip()
+        else:
+            raise ValueError("Description cannot be empty.")
+    def get_PassengerCount(self):
+        return self._passenger_count
+    def set_PassengerCount(self, value):
+        if value > 0:
+            self._passenger_count = value
+        else:
+            raise ValueError("Passenger count must be greater than zero.")
+    def get_BookingFee(self):
+        return self._booking_fee
+
+    def _set_BookingFee(self, value):
+        if value > 0:
+            self._booking_fee = value
+        else:
+            raise ValueError("Booking fee must be greater than zero.")
+    def get_Destination(self):
+        return self._destination
+    def set_Destination(self, value):
+        if value is None:
+            raise ValueError("Destination cannot be empty.")
+        self._destination = value
+    def get_EstimatedCost(self):
+        return self._booking_fee + (self._passenger_count * 5)
+    def UpdateBookingFee(self, new_fee):
+        if new_fee > 0:
+            self._set_BookingFee(new_fee)
+        else:
+            raise ValueError("Booking fee must be greater than zero.")
+    def PrintBooking(self):
+        print(f"Booking Code    : {self._booking_code}")
+        print(f"Description     : {self._description}")
+        print(f"Passengers      : {self._passenger_count}")
+        print(f"Booking Fee     : {self._booking_fee} EGP")
+        print(f"Destination     : {self._destination.GetFullAddress()}")
+        print(f"Estimated Cost  : {self.get_EstimatedCost()} EGP")
+class StandardBooking(TravelBooking):
+    def __init__(self, booking_code, description, passenger_count,
+                 booking_fee, destination):
+        super().__init__(booking_code, description, passenger_count,
+                         booking_fee, destination)
+    def PrintBooking(self):
+        print("================ Standard Booking ================")
+        super().PrintBooking()
+class ExpressBooking(TravelBooking):
+    def __init__(self, booking_code, description, passenger_count,
+                 booking_fee, destination, extra_fee):
+        super().__init__(booking_code, description, passenger_count,
+                         booking_fee, destination)
+        self.set_ExtraFee(extra_fee)
+    def get_ExtraFee(self):
+        return self._extra_fee
+    def set_ExtraFee(self, value):
+        if value >= 0:
+            self._extra_fee = value
+        else:
+            raise ValueError("Extra fee cannot be negative.")
+    def get_EstimatedCost(self):
+        return self._booking_fee + (self._passenger_count * 5) + self._extra_fee
+    def PrintBooking(self):
+        print("================= Express Booking =================")
+        print(f"Booking Code    : {self._booking_code}")
+        print(f"Description     : {self._description}")
+        print(f"Passengers      : {self._passenger_count}")
+        print(f"Booking Fee     : {self._booking_fee} EGP")
+        print(f"Extra Fee       : {self.get_ExtraFee()} EGP")
+        print(f"Destination     : {self._destination.GetFullAddress()}")
+        print(f"Estimated Cost  : {self.get_EstimatedCost()} EGP")
+class InternationalBooking(TravelBooking):
+    def __init__(self, booking_code, description, passenger_count,
+                 booking_fee, destination, destination_country, visa_fee):
+        super().__init__(booking_code, description, passenger_count,
+                         booking_fee, destination)
+        self.set_DestinationCountry(destination_country)
+        self.set_VisaFee(visa_fee)
+    def get_DestinationCountry(self):
+        return self._destination_country
+    def set_DestinationCountry(self, value):
+        if value and value.strip():
+            self._destination_country = value.strip()
+        else:
+            raise ValueError("Destination country cannot be empty.")
+    def get_VisaFee(self):
+        return self._visa_fee
+    def set_VisaFee(self, value):
+        if value >= 0:
+            self._visa_fee = value
+        else:
+            raise ValueError("Visa fee cannot be negative.")
+    def get_EstimatedCost(self):
+        return self._booking_fee + (self._passenger_count * 5) + self._visa_fee
+    def PrintBooking(self):
+        print("============= International Booking =============")
+        print(f"Booking Code       : {self._booking_code}")
+        print(f"Description        : {self._description}")
+        print(f"Passengers         : {self._passenger_count}")
+        print(f"Booking Fee        : {self._booking_fee} EGP")
+        print(f"Destination        : {self._destination.GetFullAddress()}")
+        print(f"Destination Country: {self.get_DestinationCountry()}")
+        print(f"Visa Fee           : {self.get_VisaFee()} EGP")
+        print(f"Estimated Cost     : {self.get_EstimatedCost()} EGP")
+class TravelAgency:
+    def __init__(self, agency_name):
+        if not agency_name or not agency_name.strip():
+            raise ValueError("Agency name cannot be empty.")
+        self.AgencyName = agency_name
+        self.__Bookings = []
+        self.__MaxBookings = 20
+    def __getitem__(self, index):
+        if 0 <= index < len(self.__Bookings):
+            return self.__Bookings[index]
+        return None
+    def __setitem__(self, index, value):
+        if 0 <= index < len(self.__Bookings):
+            self.__Bookings[index] = value
+    def AddBooking(self, booking):
+        if isinstance(booking, TravelBooking) and len(self.__Bookings) < self.__MaxBookings:
+            self.__Bookings.append(booking)
+            return True
+        return False
+    def RemoveBooking(self, booking_code):
+        for i in range(len(self.__Bookings)):
+            if self.__Bookings[i].get_BookingCode().lower() == booking_code.lower():
+                self.__Bookings.pop(i)
+                return True
+        return False
+    def PrintAllBookings(self):
+        print("==============================================")
+        print(f"Travel Agency: {self.AgencyName}")
+        print("==============================================")
+        if len(self.__Bookings) == 0:
+            print("No bookings available.")
+            return
+        for booking in self.__Bookings:
+            booking.PrintBooking()
+            print("----------------------------------------------")
+
+def ReadNonEmptyText(prompt):
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("Please enter a value.")
+def ReadPositiveFloat(prompt):
+    while True:
+        try:
+            value = float(input(prompt))
+            if value > 0:
+                return value
+        except ValueError:
+            pass
+        print("Please enter a number greater than zero.")
+def ReadNonNegativeFloat(prompt):
+    while True:
+        try:
+            value = float(input(prompt))
+            if value >= 0:
+                return value
+        except ValueError:
+            pass
+        print("Please enter zero or a positive number.")
+def ReadPositiveInt(prompt):
+    while True:
+        try:
+            value = int(input(prompt))
+            if value > 0:
+                return value
+        except ValueError:
+            pass
+        print("Please enter a positive whole number.")
+def ReadAddress():
+    print("Destination Address:")
+    city = ReadNonEmptyText("City: ")
+    street = ReadNonEmptyText("Street: ")
+    building_number = ReadPositiveInt("Building Number: ")
+    return TravelAddress(city, street, building_number)
+def ReadStandardBooking():
+    print("\\nEnter Standard Booking Data")
+    code = ReadNonEmptyText("Booking Code: ")
+    description = ReadNonEmptyText("Description: ")
+    passengers = ReadPositiveInt("Number of Passengers: ")
+    fee = ReadPositiveFloat("Booking Fee: ")
+    address = ReadAddress()
+    return StandardBooking(code, description, passengers, fee, address)
+def ReadExpressBooking():
+    print("\\nEnter Express Booking Data")
+    code = ReadNonEmptyText("Booking Code: ")
+    description = ReadNonEmptyText("Description: ")
+    passengers = ReadPositiveInt("Number of Passengers: ")
+    fee = ReadPositiveFloat("Booking Fee: ")
+    address = ReadAddress()
+    extra_fee = ReadNonNegativeFloat("Extra Fee: ")
+    return ExpressBooking(code, description, passengers, fee, address, extra_fee)
+def ReadInternationalBooking():
+    print("\\nEnter International Booking Data")
+    code = ReadNonEmptyText("Booking Code: ")
+    description = ReadNonEmptyText("Description: ")
+    passengers = ReadPositiveInt("Number of Passengers: ")
+    fee = ReadPositiveFloat("Booking Fee: ")
+    address = ReadAddress()
+    country = ReadNonEmptyText("Destination Country: ")
+    visa_fee = ReadNonNegativeFloat("Visa Fee: ")
+    return InternationalBooking(code, description, passengers, fee,
+                                address, country, visa_fee)
+def main():
+    print("Smart Travel Booking Management System")
+    agency_name = ReadNonEmptyText("Enter Travel Agency Name: ")
+    agency = TravelAgency(agency_name)
+    standard = ReadStandardBooking()
+    print("Standard Booking added successfully." if agency.AddBooking(standard)
+          else "Travel Agency is full.")
+    express = ReadExpressBooking()
+    print("Express Booking added successfully." if agency.AddBooking(express)
+          else "Travel Agency is full.")
+    international = ReadInternationalBooking()
+    print("International Booking added successfully." if agency.AddBooking(international)
+          else "Travel Agency is full.")
+    print("\\nAll Bookings:")
+    agency.PrintAllBookings()
+    search_code = ReadNonEmptyText("Enter Booking Code to Search: ")
+    found_booking = None
+    for i in range(20):
+        booking = agency[i]
+        if booking is not None and booking.get_BookingCode().lower() == search_code.lower():
+            found_booking = booking
+            break
+    if found_booking is not None:
+        print("Booking found:")
+        found_booking.PrintBooking()
+    else:
+        print("Booking not found.")
+    remove_code = ReadNonEmptyText("Enter Booking Code to Remove: ")
+    if agency.RemoveBooking(remove_code):
+        print("Booking removed successfully.")
+    else:
+        print("No booking was removed.")
+    print("\\nRemaining Bookings:")
+    agency.PrintAllBookings()
+    demonstrate reference behavior and an independent copy.
+    print("\\n--- TravelAddress Copy Demonstration ---")
+    original = TravelAddress("Cairo", "El Nasr Street", 12)
+    copied = TravelAddress.CopyAddress(original)
+    copied.city = "Alexandria"
+    copied.street = "Corniche Road"
+    copied.building_number = 25
+    print("Original Address:", original.GetFullAddress())
+    print("Copied Address  :", copied.GetFullAddress())
+if __name__ == "__main__":
+    main()
